@@ -1,0 +1,51 @@
+send:
+  fields:
+    title:
+      required: true
+      example: "Shop maglock offline"
+      selector:
+        text:
+    route_key:
+      required: true
+      example: "shop-ha/alarm/maglock"
+      selector:
+        text:
+    severity_hint:
+      required: true
+      default: Warning
+      selector:
+        select:
+          options:
+            - Info
+            - Warning
+            - Emergency
+          mode: dropdown
+    state:
+      required: true
+      default: firing
+      selector:
+        select:
+          options:
+            - firing
+            - resolved
+          mode: dropdown
+    summary:
+      required: false
+      example: "The shop office maglock stopped reporting."
+      selector:
+        text:
+          multiline: true
+    event_id:
+      required: false
+      example: "shop-maglock-offline"
+      selector:
+        text:
+    owner_hint:
+      required: false
+      default: casa
+      selector:
+        text:
+    data:
+      required: false
+      selector:
+        object:

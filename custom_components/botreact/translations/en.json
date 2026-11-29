@@ -1,0 +1,56 @@
+{
+  "services": {
+    "send": {
+      "name": "Send",
+      "description": "Send an alert to DELROBCO React.",
+      "fields": {
+        "title": {
+          "name": "Title",
+          "description": "Alert title."
+        },
+        "route_key": {
+          "name": "Route key",
+          "description": "Routing key, for example home-ha/alarm/leak or shop-ha/alarm/maglock."
+        },
+        "severity_hint": {
+          "name": "Severity",
+          "description": "Info, Warning, or Emergency. Only Emergency sends a Time Sensitive push. Defaults to Warning."
+        },
+        "state": {
+          "name": "State",
+          "description": "firing or resolved. Defaults to firing."
+        },
+        "summary": {
+          "name": "Summary",
+          "description": "Optional longer description."
+        },
+        "event_id": {
+          "name": "Event ID",
+          "description": "Optional stable id so a later resolved alert can match this one."
+        },
+        "owner_hint": {
+          "name": "Owner hint",
+          "description": "Optional owner. Defaults to casa, or default_owner_hint from YAML."
+        },
+        "data": {
+          "name": "Data",
+          "description": "Optional JSON object of extra fields sent as the intake data object."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_configured": {
+      "message": "BotReact is not configured. Add a botreact: block to configuration.yaml with token: !secret botreact_intake_token and restart Home Assistant."
+    },
+    "timeout": {
+      "message": "Timed out calling {method} {url} after {timeout} seconds."
+    },
+    "request_failed": {
+      "message": "Could not call {method} {url}: {error}"
+    },
+    "http_status": {
+      "message": "{method} {url} returned HTTP {status}: {body}"
+    }
+  }
+}

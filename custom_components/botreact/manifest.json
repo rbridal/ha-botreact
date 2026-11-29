@@ -1,0 +1,13 @@
+{
+  "domain": "botreact",
+  "name": "BotReact",
+  "categories": ["diy_makers.web_data_connectors"],
+  "codeowners": ["@rbridal"],
+  "documentation": "https://github.com/rbridal/ha-botreact",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/rbridal/ha-botreact/issues",
+  "loggers": ["custom_components.botreact"],
+  "requirements": [],
+  "version": "0.1.0"
+}
