@@ -30,7 +30,7 @@
         },
         "owner_hint": {
           "name": "Owner hint",
-          "description": "Optional owner. Defaults to casa, or default_owner_hint from YAML."
+          "description": "Optional owner. Defaults to casa-rob, or default_owner_hint from YAML."
         },
         "data": {
           "name": "Data",

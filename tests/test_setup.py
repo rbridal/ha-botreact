@@ -62,7 +62,7 @@ def test_build_payload_omits_optional_fields() -> None:
             "event_id": "",
             "owner_hint": "",
         },
-        default_owner_hint="casa",
+        default_owner_hint="casa-rob",
         route_key_prefix="shop-ha",
     )
     assert payload == {
@@ -70,7 +70,7 @@ def test_build_payload_omits_optional_fields() -> None:
         "route_key": "shop-ha/alarm/maglock",
         "severity_hint": "Warning",
         "state": "firing",
-        "owner_hint": "casa",
+        "owner_hint": "casa-rob",
     }
 
 
@@ -84,10 +84,10 @@ def test_build_payload_includes_optional_fields() -> None:
             "state": "firing",
             "summary": "End-to-end test alert from home-ha via botreact.send",
             "event_id": "casa-onboarding-test-20261129",
-            "owner_hint": "casa",
+            "owner_hint": "casa-rob",
             "data": {"source": "test"},
         },
-        default_owner_hint="casa",
+        default_owner_hint="casa-rob",
         route_key_prefix="home-ha",
     )
     assert payload == {
@@ -95,7 +95,7 @@ def test_build_payload_includes_optional_fields() -> None:
         "route_key": "home-ha/test/onboarding",
         "severity_hint": "Info",
         "state": "firing",
-        "owner_hint": "casa",
+        "owner_hint": "casa-rob",
         "summary": "End-to-end test alert from home-ha via botreact.send",
         "event_id": "casa-onboarding-test-20261129",
         "data": {"source": "test"},

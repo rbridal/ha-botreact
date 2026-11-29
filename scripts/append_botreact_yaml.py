@@ -16,7 +16,7 @@ def render_block(prefix: str) -> str:
     lines = [
         "botreact:",
         "  token: !secret botreact_intake_token",
-        "  default_owner_hint: casa",
+        "  default_owner_hint: casa-rob",
     ]
     if prefix:
         lines.append(f"  route_key_prefix: {prefix}")

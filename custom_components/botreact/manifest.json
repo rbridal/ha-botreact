@@ -9,5 +9,5 @@
   "issue_tracker": "https://github.com/rbridal/ha-botreact/issues",
   "loggers": ["custom_components.botreact"],
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

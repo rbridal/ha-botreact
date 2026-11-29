@@ -28,7 +28,7 @@ def yaml_config() -> dict[str, Any]:
         DOMAIN: {
             CONF_TOKEN: TEST_TOKEN,
             CONF_URL: TEST_URL,
-            CONF_DEFAULT_OWNER_HINT: "casa",
+            CONF_DEFAULT_OWNER_HINT: "casa-rob",
         }
     }
 

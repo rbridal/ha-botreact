@@ -4,7 +4,7 @@ Send an alert to [DELROBCO React](https://github.com/rbridal/botreact) from an a
 
 The intake token stays in Home Assistant `secrets.yaml`. It is not typed on each action, and it is not copied into `.storage`.
 
-> **Status: 0.1.0.** Requires Home Assistant 2026.11 or newer.
+> **Status: 0.1.1.** Requires Home Assistant 2026.11 or newer.
 
 ## At a glance
 
@@ -55,7 +55,7 @@ Optional keys:
 | Key | Default | What it does |
 |---|---|---|
 | `url` | `https://react-intake.delrobco.com/v1/intake` | Intake endpoint |
-| `default_owner_hint` | `casa` | Used when an action leaves Owner hint blank |
+| `default_owner_hint` | `casa-rob` | Used when an action leaves Owner hint blank |
 | `route_key_prefix` | _(none)_ | Prepended to a route key that does not already start with it, e.g. `home-ha` or `shop-ha` |
 | `timeout` | `10` | Seconds to wait. Maximum 300 |
 | `verify_ssl` | `true` | Check the server certificate |
@@ -65,7 +65,7 @@ Example with a site prefix:
 ```yaml
 botreact:
   token: !secret botreact_intake_token
-  default_owner_hint: casa
+  default_owner_hint: casa-rob
   route_key_prefix: home-ha
 ```
 
@@ -85,7 +85,7 @@ Restart Home Assistant after adding or changing this block. The token is resolve
 | State | yes | `firing` or `resolved`. Default `firing` |
 | Summary | no | Longer description |
 | Event ID | no | Stable id so a later `resolved` can match this alert |
-| Owner hint | no | Defaults to `casa` (or `default_owner_hint` from YAML) |
+| Owner hint | no | Defaults to `casa-rob` (or `default_owner_hint` from YAML) |
 | Data | no | Optional JSON object of extra fields |
 
 4. Save the automation and run it.
@@ -103,7 +103,7 @@ data:
   state: firing
   summary: The shop office maglock stopped reporting.
   event_id: shop-maglock-offline
-  owner_hint: casa
+  owner_hint: casa-rob
 ```
 
 The request body is native BotReact intake JSON:
@@ -114,7 +114,7 @@ The request body is native BotReact intake JSON:
   "route_key": "shop-ha/alarm/maglock",
   "severity_hint": "Warning",
   "state": "firing",
-  "owner_hint": "casa",
+  "owner_hint": "casa-rob",
   "summary": "The shop office maglock stopped reporting.",
   "event_id": "shop-maglock-offline"
 }

@@ -80,7 +80,7 @@ async def test_send_posts_native_payload(
             "state": "firing",
             "summary": "End-to-end test alert from home-ha via botreact.send",
             "event_id": "casa-onboarding-test-20261129",
-            "owner_hint": "casa",
+            "owner_hint": "casa-rob",
         },
         blocking=True,
         return_response=True,
@@ -98,7 +98,7 @@ async def test_send_posts_native_payload(
         "route_key": "home-ha/test/onboarding",
         "severity_hint": "Info",
         "state": "firing",
-        "owner_hint": "casa",
+        "owner_hint": "casa-rob",
         "summary": "End-to-end test alert from home-ha via botreact.send",
         "event_id": "casa-onboarding-test-20261129",
     }

@@ -26,7 +26,7 @@ ATTR_OWNER_HINT: Final = "owner_hint"
 ATTR_DATA: Final = "data"
 
 DEFAULT_URL: Final = "https://react-intake.delrobco.com/v1/intake"
-DEFAULT_OWNER_HINT: Final = "casa"
+DEFAULT_OWNER_HINT: Final = "casa-rob"
 DEFAULT_SEVERITY: Final = "Warning"
 DEFAULT_STATE: Final = "firing"
 DEFAULT_TIMEOUT: Final = 10
