@@ -15,6 +15,10 @@ CONF_DEFAULT_OWNER_HINT: Final = "default_owner_hint"
 CONF_ROUTE_KEY_PREFIX: Final = "route_key_prefix"
 CONF_TIMEOUT: Final = "timeout"
 CONF_VERIFY_SSL: Final = "verify_ssl"
+CONF_HEARTBEAT: Final = "heartbeat"
+CONF_ENABLED: Final = "enabled"
+CONF_INSTANCE: Final = "instance"
+CONF_INTERVAL: Final = "interval"
 
 ATTR_TITLE: Final = "title"
 ATTR_ROUTE_KEY: Final = "route_key"
@@ -45,3 +49,25 @@ RESP_OK: Final = "ok"
 RESP_HEADERS: Final = "headers"
 RESP_BODY: Final = "body"
 RESP_BODY_TRUNCATED: Final = "body_truncated"
+
+# Heartbeat (docs/ha-heartbeat.md in rbridal/botreact, decision D18).
+HEARTBEAT_PATH: Final = "/v1/heartbeat"
+DEFAULT_HEARTBEAT_URL: Final = "https://react-intake.delrobco.com/v1/heartbeat"
+DEFAULT_HEARTBEAT_INTERVAL: Final = 60
+MIN_HEARTBEAT_INTERVAL: Final = 10
+# The Worker's default grace is 5 minutes, so the interval must stay well under it.
+MAX_HEARTBEAT_INTERVAL: Final = 120
+HEARTBEAT_TIMEOUT: Final = 10
+HEARTBEAT_GOING_DOWN_TIMEOUT: Final = 3
+HEARTBEAT_JITTER: Final = 0.10
+# Longest Retry-After we honour. It is under the Worker's grace so one 429 cannot
+# silence the heartbeat for long.
+HEARTBEAT_MAX_RETRY_AFTER: Final = 120
+HEARTBEAT_MAX_RESPONSE_BYTES: Final = 16_384
+HEARTBEAT_STATES: Final = ("unknown", "ok", "overdue")
+
+ISSUE_HEARTBEAT_AUTH: Final = "heartbeat_auth_failed"
+ISSUE_HEARTBEAT_INSTANCE: Final = "heartbeat_instance_mismatch"
+
+SIGNAL_HEARTBEAT_UPDATE: Final = f"{DOMAIN}_heartbeat_update"
+KEY_HEARTBEAT: Final = "heartbeat_client"
