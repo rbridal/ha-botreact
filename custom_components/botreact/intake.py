@@ -33,6 +33,7 @@ from .const import (
     ATTR_ROUTE_KEY,
     ATTR_SEVERITY_HINT,
     ATTR_STATE,
+    ATTR_SUBJECT,
     ATTR_SUMMARY,
     ATTR_TITLE,
     CONF_DEFAULT_OWNER_HINT,
@@ -47,6 +48,7 @@ from .const import (
     DOMAIN,
     MAX_BODY_BYTES,
     MAX_ERROR_BODY_CHARS,
+    MAX_SUBJECT_CHARS,
     RESP_BODY,
     RESP_BODY_TRUNCATED,
     RESP_HEADERS,
@@ -114,6 +116,24 @@ def _optional_text(value: Any) -> str:
     return text
 
 
+def _subject(value: Any) -> str:
+    """Normalize a top-level intake subject.
+
+    Matches docs/alert-subject.md: trim, treat blank as absent, collapse
+    interior whitespace to a single space, clip to 80 characters, and do
+    not slug the value. Null bytes are rejected.
+    """
+    if value is None:
+        return ""
+    text = str(value)
+    if "\x00" in text:
+        raise probatio.Invalid("subject cannot contain null bytes")
+    text = " ".join(text.split())
+    if len(text) > MAX_SUBJECT_CHARS:
+        raise probatio.Invalid(f"subject cannot be longer than {MAX_SUBJECT_CHARS} characters")
+    return text
+
+
 def _severity(value: Any) -> str:
     """Normalize a severity hint."""
     text = str(value).strip()
@@ -148,6 +168,7 @@ SEND_SCHEMA = probatio.Schema(
         probatio.Optional(ATTR_STATE, default=DEFAULT_STATE): _state,
         probatio.Optional(ATTR_SUMMARY): _optional_text,
         probatio.Optional(ATTR_EVENT_ID): _optional_text,
+        probatio.Optional(ATTR_SUBJECT): _subject,
         probatio.Optional(ATTR_OWNER_HINT): _optional_text,
         probatio.Optional(ATTR_DATA): _data_object,
     }
@@ -186,6 +207,9 @@ def build_payload(
     event_id = data.get(ATTR_EVENT_ID) or ""
     if event_id:
         payload[ATTR_EVENT_ID] = event_id
+    subject = " ".join(str(data.get(ATTR_SUBJECT) or "").split())
+    if subject:
+        payload[ATTR_SUBJECT] = subject
     extra = data.get(ATTR_DATA)
     if extra:
         payload[ATTR_DATA] = extra
@@ -203,9 +227,7 @@ def _logged_headers(headers: Mapping[str, str], *secrets: str | None) -> dict[st
     return safe
 
 
-def _response_headers(
-    headers: Mapping[str, str], *secrets: str | None
-) -> dict[str, str]:
+def _response_headers(headers: Mapping[str, str], *secrets: str | None) -> dict[str, str]:
     """Return response headers, dropping hop-by-hop fields and redacting auth."""
     safe: dict[str, str] = {}
     for key, value in headers.items():
@@ -346,9 +368,7 @@ async def async_send(
             content_type = response.headers.get("Content-Type")
             response_headers = _response_headers(response.headers, *secrets)
     except TimeoutError:
-        message = (
-            f"Timed out calling POST {safe_url} after {_format_seconds(timeout)} seconds."
-        )
+        message = f"Timed out calling POST {safe_url} after {_format_seconds(timeout)} seconds."
         _LOGGER.debug("%s", message)
         raise _fail(
             "timeout",

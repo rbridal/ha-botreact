@@ -26,6 +26,7 @@ ATTR_SEVERITY_HINT: Final = "severity_hint"
 ATTR_STATE: Final = "state"
 ATTR_SUMMARY: Final = "summary"
 ATTR_EVENT_ID: Final = "event_id"
+ATTR_SUBJECT: Final = "subject"
 ATTR_OWNER_HINT: Final = "owner_hint"
 ATTR_DATA: Final = "data"
 
@@ -43,6 +44,8 @@ STATES: Final = ("firing", "resolved")
 # to an automation or included in an error.
 MAX_BODY_BYTES: Final = 65_536
 MAX_ERROR_BODY_CHARS: Final = 300
+# Intake LIMITS.subjectMax in rbridal/botreact (docs/alert-subject.md).
+MAX_SUBJECT_CHARS: Final = 80
 
 RESP_STATUS: Final = "status"
 RESP_OK: Final = "ok"

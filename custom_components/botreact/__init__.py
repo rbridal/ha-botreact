@@ -97,9 +97,7 @@ CONFIG_SCHEMA = probatio.Schema(
         DOMAIN: {
             probatio.Required(CONF_TOKEN): _token,
             probatio.Optional(CONF_URL, default=DEFAULT_URL): cv.url,
-            probatio.Optional(
-                CONF_DEFAULT_OWNER_HINT, default=DEFAULT_OWNER_HINT
-            ): _optional_text,
+            probatio.Optional(CONF_DEFAULT_OWNER_HINT, default=DEFAULT_OWNER_HINT): _optional_text,
             probatio.Optional(CONF_ROUTE_KEY_PREFIX, default=""): _optional_text,
             probatio.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): probatio.All(
                 probatio.Coerce(float),

@@ -104,6 +104,32 @@ async def test_send_posts_native_payload(
     }
 
 
+async def test_send_posts_subject_at_top_level(
+    hass: HomeAssistant, setup_integration, post_success: MagicMock
+) -> None:
+    """botreact.send posts subject at the top level, not inside data."""
+    result = await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SEND,
+        {
+            "title": "Host error: shop-box",
+            "route_key": "shop-ha/hosts/error",
+            "severity_hint": "Warning",
+            "state": "firing",
+            "event_id": "shop-ha-host-shop-box-error",
+            "subject": "shop-box",
+            "data": {"host": "shop-box", "instance": "shop-ha"},
+        },
+        blocking=True,
+        return_response=True,
+    )
+    assert result["ok"] is True
+    body = post_success.post.call_args.kwargs["json"]
+    assert body["subject"] == "shop-box"
+    assert body["data"] == {"host": "shop-box", "instance": "shop-ha"}
+    assert "subject" not in body["data"]
+
+
 async def test_send_without_response_returns_none_on_success(
     hass: HomeAssistant, setup_integration, post_success: MagicMock
 ) -> None:
@@ -123,9 +149,7 @@ async def test_send_without_response_returns_none_on_success(
     post_success.post.assert_called_once()
 
 
-async def test_send_http_error_raises(
-    hass: HomeAssistant, setup_integration
-) -> None:
+async def test_send_http_error_raises(hass: HomeAssistant, setup_integration) -> None:
     """A non-2xx response raises unless a response was requested."""
     session = _session(
         _FakeResponse(401, b'{"error":"unauthorized"}', {"Content-Type": "application/json"})

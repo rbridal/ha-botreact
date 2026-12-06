@@ -34,9 +34,7 @@ def yaml_config() -> dict[str, Any]:
 
 
 @pytest.fixture
-async def setup_integration(
-    hass: HomeAssistant, yaml_config: Mapping[str, Any]
-) -> None:
+async def setup_integration(hass: HomeAssistant, yaml_config: Mapping[str, Any]) -> None:
     """Load BotReact from YAML so botreact.send is registered."""
     assert await async_setup_component(hass, DOMAIN, dict(yaml_config))
     await hass.async_block_till_done()

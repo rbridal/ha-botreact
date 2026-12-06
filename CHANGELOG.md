@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- Optional first-class `subject` field on `botreact.send` (the thing the alert is about, e.g. `shop-box`). It is sent as a top-level intake field, not inside `data`. Blank values are omitted. The value is trimmed, interior whitespace is collapsed, and it is limited to 80 characters, matching `docs/alert-subject.md` in rbridal/botreact.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
@@ -35,6 +41,7 @@ First release. Requires Home Assistant 2026.11.0 or newer.
 - Intake token and `Authorization` redaction in debug logs and error messages.
 - HACS metadata and CI for pytest, hassfest, and HACS validation.
 
+[0.3.0]: https://github.com/rbridal/ha-botreact/releases/tag/v0.3.0
 [0.2.0]: https://github.com/rbridal/ha-botreact/releases/tag/v0.2.0
 [0.1.1]: https://github.com/rbridal/ha-botreact/releases/tag/v0.1.1
 [0.1.0]: https://github.com/rbridal/ha-botreact/releases/tag/v0.1.0

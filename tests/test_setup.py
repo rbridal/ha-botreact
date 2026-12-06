@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
+from probatio import Invalid
 import pytest
 
 from custom_components.botreact.const import (
@@ -12,7 +13,12 @@ from custom_components.botreact.const import (
     DOMAIN,
     SERVICE_SEND,
 )
-from custom_components.botreact.intake import apply_route_key_prefix, build_payload
+from custom_components.botreact.intake import (
+    SEND_SCHEMA,
+    _subject,
+    apply_route_key_prefix,
+    build_payload,
+)
 
 from .conftest import TEST_TOKEN
 
@@ -60,6 +66,7 @@ def test_build_payload_omits_optional_fields() -> None:
             "state": "firing",
             "summary": "",
             "event_id": "",
+            "subject": "",
             "owner_hint": "",
         },
         default_owner_hint="casa-rob",
@@ -84,6 +91,7 @@ def test_build_payload_includes_optional_fields() -> None:
             "state": "firing",
             "summary": "End-to-end test alert from home-ha via botreact.send",
             "event_id": "casa-onboarding-test-20261129",
+            "subject": "shop-box",
             "owner_hint": "casa-rob",
             "data": {"source": "test"},
         },
@@ -98,6 +106,7 @@ def test_build_payload_includes_optional_fields() -> None:
         "owner_hint": "casa-rob",
         "summary": "End-to-end test alert from home-ha via botreact.send",
         "event_id": "casa-onboarding-test-20261129",
+        "subject": "shop-box",
         "data": {"source": "test"},
     }
 
@@ -118,3 +127,74 @@ async def test_setup_stores_route_key_prefix(
     )
     await hass.async_block_till_done()
     assert hass.data[DOMAIN][CONF_ROUTE_KEY_PREFIX] == "home-ha"
+
+
+def test_build_payload_subject_is_top_level_not_in_data() -> None:
+    """subject is a top-level intake field, never nested under data."""
+    payload = build_payload(
+        {
+            "title": "Host error: shop-box",
+            "route_key": "shop-ha/hosts/error",
+            "severity_hint": "Warning",
+            "state": "firing",
+            "event_id": "shop-ha-host-shop-box-error",
+            "subject": "shop-box",
+            "data": {"host": "shop-box", "instance": "shop-ha"},
+        },
+        default_owner_hint="casa-rob",
+        route_key_prefix="",
+    )
+    assert payload["subject"] == "shop-box"
+    assert "subject" not in payload["data"]
+    assert payload["data"] == {"host": "shop-box", "instance": "shop-ha"}
+
+
+def test_build_payload_omits_blank_subject() -> None:
+    """A blank subject is left off the intake body."""
+    payload = build_payload(
+        {
+            "title": "Shop maglock offline",
+            "route_key": "shop-ha/alarm/maglock",
+            "subject": "   ",
+        },
+        default_owner_hint="casa-rob",
+        route_key_prefix="",
+    )
+    assert "subject" not in payload
+
+
+def test_send_schema_accepts_and_normalizes_subject() -> None:
+    """Schema trims and collapses whitespace, keeps hyphens, and caps length at 80."""
+    data = SEND_SCHEMA(
+        {
+            "title": "Host offline: shop-box",
+            "route_key": "shop-ha/hosts/offline",
+            "subject": "  shop-box  ",
+        }
+    )
+    assert data["subject"] == "shop-box"
+
+    assert _subject("shop-box") == "shop-box"
+    assert _subject("  home-dino\n") == "home-dino"
+    assert _subject("shop   box") == "shop box"
+    assert _subject(None) == ""
+    assert _subject("  \n\t  ") == ""
+    assert _subject("x" * 80) == "x" * 80
+    with pytest.raises(Invalid, match="80"):
+        _subject("x" * 81)
+    with pytest.raises(Invalid, match="null"):
+        _subject("shop\x00box")
+
+
+def test_send_schema_does_not_take_subject_from_data() -> None:
+    """A subject only inside data stays in data and is not promoted."""
+    data = SEND_SCHEMA(
+        {
+            "title": "Host error: shop-box",
+            "route_key": "shop-ha/hosts/error",
+            "data": {"subject": "shop-box", "host": "shop-box"},
+        }
+    )
+    payload = build_payload(data, default_owner_hint="casa-rob", route_key_prefix="")
+    assert "subject" not in payload
+    assert payload["data"]["subject"] == "shop-box"
