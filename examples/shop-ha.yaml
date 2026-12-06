@@ -1,0 +1,11 @@
+# configuration.yaml for shop-ha. The token lives in secrets.yaml, never here:
+#   botreact_intake_token: <the shop-ha intake token>
+botreact:
+  token: !secret botreact_intake_token
+  default_owner_hint: casa-rob
+  route_key_prefix: shop-ha
+  heartbeat:
+    instance: shop-ha   # must be the source the token belongs to, or the Worker answers 403
+    # interval: 60    # seconds, 10-120, jittered +/-10 %
+    # enabled: true   # set false to switch the heartbeat off without removing the block
+    # url: https://react-intake.delrobco.com/v1/heartbeat  # staging only

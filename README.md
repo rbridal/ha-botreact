@@ -4,7 +4,7 @@ Send an alert to [DELROBCO React](https://github.com/rbridal/botreact) from an a
 
 The intake token stays in Home Assistant `secrets.yaml`. It is not typed on each action, and it is not copied into `.storage`.
 
-> **Status: 0.1.1.** Requires Home Assistant 2026.11 or newer.
+> **Status: 0.2.0.** Requires Home Assistant 2026.11 or newer.
 
 ## At a glance
 
@@ -12,6 +12,7 @@ The intake token stays in Home Assistant `secrets.yaml`. It is not typed on each
 |---|---|
 | Action | **BotReact: Send** (`botreact.send`) |
 | Where | Automations, scripts, and Developer tools → Actions |
+| Heartbeat | Optional. Tells DELROBCO React this Home Assistant is alive (`heartbeat:` block) |
 | Token | `secrets.yaml` via `botreact:` in `configuration.yaml` |
 | Endpoint | `https://react-intake.delrobco.com/v1/intake` (override optional) |
 | Install | HACS custom repository, MyHACS, or a manual copy |
@@ -70,6 +71,48 @@ botreact:
 ```
 
 Restart Home Assistant after adding or changing this block. The token is resolved from `secrets.yaml` at startup and kept in memory. It is not written to a config entry.
+
+## Heartbeat
+
+Home Assistant cannot report its own outage. With the optional `heartbeat:` block, BotReact posts a small beat to DELROBCO React every minute. If the beats stop, React (which runs outside your network) raises the alert `<instance>/heartbeat/offline` and pushes you. The Worker keeps the clock, so nothing here sets a grace or an alert rule. The contract is `docs/ha-heartbeat.md` in [rbridal/botreact](https://github.com/rbridal/botreact).
+
+```yaml
+botreact:
+  token: !secret botreact_intake_token
+  heartbeat:
+    instance: shop-ha
+```
+
+`instance` is the intake source id for this Home Assistant (`shop-ha` or `home-ha`) and **must match the source the token belongs to**. A wrong value gets HTTP 403. Ready-to-copy blocks are in [`examples/`](examples/).
+
+| Key | Default | What it does |
+|---|---|---|
+| `instance` | _(required)_ | Intake source id: `shop-ha` or `home-ha` |
+| `interval` | `60` | Seconds between beats, 10 to 120, with about ±10 % jitter |
+| `enabled` | `true` | `false` turns the heartbeat off without removing the block |
+| `url` | `/v1/heartbeat` on the same host as the intake `url` | Override for staging |
+
+It reuses the intake token already in `secrets.yaml`. There is no second token and no config entry.
+
+How it behaves:
+
+- The first beat goes out at startup, then every `interval` seconds. There is never more than one request in flight, each has a 10 second timeout, and there is no backoff. A `429` with `Retry-After` delays the next beat (up to 2 minutes).
+- When Home Assistant stops cleanly, it sends one last beat with `going_down: true` and a 3 second limit, which tells the Worker to wait longer before alerting. It never holds up shutdown.
+- The body is only `instance`, `ha_version` and, on that last beat, `going_down`. It never carries grace or peer status.
+- Nothing alerts before an instance's first beat. Turn it on for `shop-ha` first, then `home-ha`.
+- `401` (token revoked or wrong) is logged once and raises a Repair issue. `403` (wrong `instance`) does the same with its own issue. Both clear after the next accepted beat. Other errors (timeouts, `400`, `5xx`) are logged once per kind and the beats keep going.
+- The token is only sent in the `Authorization` header. It is not logged and not shown in any entity or Repair issue.
+
+Entities (all diagnostic, not exposed to Assist; they are only created when `heartbeat:` is on):
+
+| Entity | What it shows |
+|---|---|
+| `binary_sensor.botreact_endpoint_reachable` | On when the last beat got a 200 |
+| `sensor.botreact_heartbeat_state` | This instance as the Worker sees it: `unknown`, `ok` or `overdue`. Attributes: `due_at`, `grace_seconds`, `going_down`, `severity`, `alerting`, `quiet_window_active`, `was_overdue` |
+| `sensor.botreact_heartbeat_last_ack` | When the Worker last heard this instance. **Disabled by default.** Enable it in the entity registry if you want it |
+| `sensor.botreact_peer_heartbeat_state` | The other Home Assistant instance as the Worker sees it |
+
+The state sensors are `unavailable` until the Worker has answered and after a beat that failed.
 
 ## Use it in the visual editor
 

@@ -52,5 +52,15 @@
     "http_status": {
       "message": "{method} {url} returned HTTP {status}: {body}"
     }
+  },
+  "issues": {
+    "heartbeat_auth_failed": {
+      "title": "BotReact heartbeat token rejected",
+      "description": "DELROBCO React rejected the intake token with HTTP 401 for {instance}, so Home Assistant is not reporting that it is alive. The token was revoked, expired or is wrong. Update `botreact_intake_token` in secrets.yaml with a valid token for {instance} and restart Home Assistant. This issue clears itself after the next accepted heartbeat."
+    },
+    "heartbeat_instance_mismatch": {
+      "title": "BotReact heartbeat instance does not match the token",
+      "description": "DELROBCO React rejected the heartbeat with HTTP 403. `heartbeat: instance:` is set to {instance}, but the intake token belongs to a different source. Set `instance` to the source the token was issued for (shop-ha or home-ha) and restart Home Assistant. This issue clears itself after the next accepted heartbeat."
+    }
   }
 }

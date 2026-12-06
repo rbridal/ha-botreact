@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- Optional HA heartbeat for DELROBCO React (`botreact:` → `heartbeat:` with `instance`, `interval`, `enabled`, `url`). Posts to `/v1/heartbeat` every 60 s (±10 % jitter, 10 s timeout, one request in flight) using the existing intake token, sends a best-effort `going_down` beat on Home Assistant shutdown, honours `Retry-After` on 429, and raises Repair issues on 401 and 403.
+- Diagnostic entities `binary_sensor.botreact_endpoint_reachable`, `sensor.botreact_heartbeat_state`, `sensor.botreact_heartbeat_last_ack` (disabled by default) and `sensor.botreact_peer_heartbeat_state`.
+- `examples/shop-ha.yaml` and `examples/home-ha.yaml`.
+
+Nothing changes for installs without a `heartbeat:` block.
+
 ## [0.1.1] - 2026-11-29
 
 ### Changed
@@ -25,5 +35,6 @@ First release. Requires Home Assistant 2026.11.0 or newer.
 - Intake token and `Authorization` redaction in debug logs and error messages.
 - HACS metadata and CI for pytest, hassfest, and HACS validation.
 
+[0.2.0]: https://github.com/rbridal/ha-botreact/releases/tag/v0.2.0
 [0.1.1]: https://github.com/rbridal/ha-botreact/releases/tag/v0.1.1
 [0.1.0]: https://github.com/rbridal/ha-botreact/releases/tag/v0.1.0
