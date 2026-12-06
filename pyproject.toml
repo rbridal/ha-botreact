@@ -1,6 +1,6 @@
 [project]
 name = "ha-botreact"
-version = "0.2.0"
+version = "0.3.0"
 description = "BotReact custom integration for Home Assistant (dev tooling only; not a package)"
 requires-python = ">=3.14"
 

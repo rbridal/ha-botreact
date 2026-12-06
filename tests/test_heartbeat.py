@@ -147,9 +147,7 @@ class _Hangs:
 def session() -> Generator[FakeSession]:
     """Fake HTTP session. Autouse so it outlives the hass fixture's own shutdown."""
     fake = FakeSession()
-    with patch(
-        "custom_components.botreact.heartbeat.async_get_clientsession", return_value=fake
-    ):
+    with patch("custom_components.botreact.heartbeat.async_get_clientsession", return_value=fake):
         yield fake
 
 
@@ -221,8 +219,7 @@ def test_instance_is_required() -> None:
 
 def test_derive_url_uses_intake_origin() -> None:
     assert (
-        derive_heartbeat_url("https://react-intake.delrobco.com/v1/intake")
-        == DEFAULT_HEARTBEAT_URL
+        derive_heartbeat_url("https://react-intake.delrobco.com/v1/intake") == DEFAULT_HEARTBEAT_URL
     )
     assert derive_heartbeat_url("https://stage.example.test:8443/x/y?z=1") == (
         "https://stage.example.test:8443/v1/heartbeat"
@@ -237,8 +234,17 @@ def test_jitter_bounds() -> None:
 
 @pytest.mark.parametrize(
     ("value", "expected"),
-    [("30", 30), (" 5 ", 5), ("9999", 120), ("0", None), ("-1", None), ("nan", None),
-     ("Wed, 21 Oct 2026 07:28:00 GMT", None), ("", None), (None, None)],
+    [
+        ("30", 30),
+        (" 5 ", 5),
+        ("9999", 120),
+        ("0", None),
+        ("-1", None),
+        ("nan", None),
+        ("Wed, 21 Oct 2026 07:28:00 GMT", None),
+        ("", None),
+        (None, None),
+    ],
 )
 def test_parse_retry_after(value: str | None, expected: float | None) -> None:
     assert parse_retry_after(value) == expected
@@ -327,7 +333,11 @@ async def test_entities_follow_worker_reply(
     assert registry.async_get(LAST_ACK).disabled_by is er.RegistryEntryDisabler.INTEGRATION
     assert hass.states.get(LAST_ACK) is None
 
-    session.default = (200, worker_view("overdue", peer={**worker_view()["peer"], "state": "unknown"}), None)
+    session.default = (
+        200,
+        worker_view("overdue", peer={**worker_view()["peer"], "state": "unknown"}),
+        None,
+    )
     sleeper.release()
     await settle(lambda: hass.states.get(STATE).state == "overdue")
     assert hass.states.get(PEER).state == "unknown"

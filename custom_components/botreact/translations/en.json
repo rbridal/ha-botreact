@@ -28,6 +28,10 @@
           "name": "Event ID",
           "description": "Optional stable id so a later resolved alert can match this one."
         },
+        "subject": {
+          "name": "Subject",
+          "description": "Optional thing the alert is about, for example shop-box. Sent as a top-level intake field, not inside data. Leave blank for heartbeat alerts."
+        },
         "owner_hint": {
           "name": "Owner hint",
           "description": "Optional owner. Defaults to casa-rob, or default_owner_hint from YAML."

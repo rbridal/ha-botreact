@@ -4,7 +4,7 @@ Send an alert to [DELROBCO React](https://github.com/rbridal/botreact) from an a
 
 The intake token stays in Home Assistant `secrets.yaml`. It is not typed on each action, and it is not copied into `.storage`.
 
-> **Status: 0.2.0.** Requires Home Assistant 2026.11 or newer.
+> **Status: 0.3.0.** Requires Home Assistant 2026.11 or newer.
 
 ## At a glance
 
@@ -92,7 +92,7 @@ botreact:
 | `enabled` | `true` | `false` turns the heartbeat off without removing the block |
 | `url` | `/v1/heartbeat` on the same host as the intake `url` | Override for staging |
 
-It reuses the intake token already in `secrets.yaml`. There is no second token and no config entry.
+It reuses the intake token already in `secrets.yaml`. There is no second token and no config entry. Heartbeat-offline alerts leave `subject` empty: the source is the thing the alert is about.
 
 How it behaves:
 
@@ -128,6 +128,7 @@ The state sensors are `unavailable` until the Worker has answered and after a be
 | State | yes | `firing` or `resolved`. Default `firing` |
 | Summary | no | Longer description |
 | Event ID | no | Stable id so a later `resolved` can match this alert |
+| Subject | no | The thing the alert is about, e.g. `shop-box`. Sent as a top-level intake field, not inside Data. Leave blank for heartbeat alerts |
 | Owner hint | no | Defaults to `casa-rob` (or `default_owner_hint` from YAML) |
 | Data | no | Optional JSON object of extra fields |
 
@@ -146,6 +147,7 @@ data:
   state: firing
   summary: The shop office maglock stopped reporting.
   event_id: shop-maglock-offline
+  subject: shop-box
   owner_hint: casa-rob
 ```
 
@@ -159,11 +161,12 @@ The request body is native BotReact intake JSON:
   "state": "firing",
   "owner_hint": "casa-rob",
   "summary": "The shop office maglock stopped reporting.",
-  "event_id": "shop-maglock-offline"
+  "event_id": "shop-maglock-offline",
+  "subject": "shop-box"
 }
 ```
 
-`Content-Type` is `application/json`. Authorization is `Bearer` plus the token from `secrets.yaml`. Optional `summary`, `event_id`, and `data` are omitted when empty.
+`Content-Type` is `application/json`. Authorization is `Bearer` plus the token from `secrets.yaml`. Optional `summary`, `event_id`, `subject`, and `data` are omitted when empty. `subject` is always a top-level field; putting it only under `data` will not set the alert subject.
 
 If `route_key_prefix` is set and the route key does not already start with that prefix, BotReact joins them with a `/`. `shop-ha/alarm/maglock` is left as-is when the prefix is `shop-ha`.
 

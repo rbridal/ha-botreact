@@ -40,6 +40,11 @@ send:
       example: "shop-maglock-offline"
       selector:
         text:
+    subject:
+      required: false
+      example: "shop-box"
+      selector:
+        text:
     owner_hint:
       required: false
       default: casa-rob
