@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-13
+
+### Changed
+
+- The heartbeat `interval` limit is raised from 120 to 600 seconds (default stays 60) so an install can beat every 5 minutes. The Worker's missed-beat grace is now 12 minutes on prod, so keep the interval well under it.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added
@@ -41,6 +47,7 @@ First release. Requires Home Assistant 2026.11.0 or newer.
 - Intake token and `Authorization` redaction in debug logs and error messages.
 - HACS metadata and CI for pytest, hassfest, and HACS validation.
 
+[0.3.1]: https://github.com/rbridal/ha-botreact/releases/tag/v0.3.1
 [0.3.0]: https://github.com/rbridal/ha-botreact/releases/tag/v0.3.0
 [0.2.0]: https://github.com/rbridal/ha-botreact/releases/tag/v0.2.0
 [0.1.1]: https://github.com/rbridal/ha-botreact/releases/tag/v0.1.1

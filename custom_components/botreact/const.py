@@ -58,8 +58,9 @@ HEARTBEAT_PATH: Final = "/v1/heartbeat"
 DEFAULT_HEARTBEAT_URL: Final = "https://react-intake.delrobco.com/v1/heartbeat"
 DEFAULT_HEARTBEAT_INTERVAL: Final = 60
 MIN_HEARTBEAT_INTERVAL: Final = 10
-# The Worker's default grace is 5 minutes, so the interval must stay well under it.
-MAX_HEARTBEAT_INTERVAL: Final = 120
+# The interval must stay well under the Worker's missed-beat grace (12 minutes on prod
+# as of 20261213), so cap it at 10 minutes.
+MAX_HEARTBEAT_INTERVAL: Final = 600
 HEARTBEAT_TIMEOUT: Final = 10
 HEARTBEAT_GOING_DOWN_TIMEOUT: Final = 3
 HEARTBEAT_JITTER: Final = 0.10

@@ -6,6 +6,6 @@ botreact:
   route_key_prefix: home-ha
   heartbeat:
     instance: home-ha   # must be the source the token belongs to, or the Worker answers 403
-    # interval: 60    # seconds, 10-120, jittered +/-10 %
+    # interval: 60    # seconds, 10-600, jittered +/-10 %
     # enabled: true   # set false to switch the heartbeat off without removing the block
     # url: https://react-intake.delrobco.com/v1/heartbeat  # staging only

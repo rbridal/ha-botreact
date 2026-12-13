@@ -4,7 +4,7 @@ Send an alert to [DELROBCO React](https://github.com/rbridal/botreact) from an a
 
 The intake token stays in Home Assistant `secrets.yaml`. It is not typed on each action, and it is not copied into `.storage`.
 
-> **Status: 0.3.0.** Requires Home Assistant 2026.11 or newer.
+> **Status: 0.3.1.** Requires Home Assistant 2026.11 or newer.
 
 ## At a glance
 
@@ -88,7 +88,7 @@ botreact:
 | Key | Default | What it does |
 |---|---|---|
 | `instance` | _(required)_ | Intake source id: `shop-ha` or `home-ha` |
-| `interval` | `60` | Seconds between beats, 10 to 120, with about ±10 % jitter |
+| `interval` | `60` | Seconds between beats, 10 to 600, with about ±10 % jitter |
 | `enabled` | `true` | `false` turns the heartbeat off without removing the block |
 | `url` | `/v1/heartbeat` on the same host as the intake `url` | Override for staging |
 

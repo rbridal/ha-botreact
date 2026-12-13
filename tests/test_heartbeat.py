@@ -206,10 +206,16 @@ def test_schema_rejects_bad_instance(instance: str) -> None:
         HEARTBEAT_SCHEMA({CONF_INSTANCE: instance})
 
 
-@pytest.mark.parametrize("interval", [1, 9, 121, 600])
+@pytest.mark.parametrize("interval", [1, 9, 601, 9999])
 def test_schema_rejects_bad_interval(interval: int) -> None:
     with pytest.raises(Exception):  # noqa: B017
         HEARTBEAT_SCHEMA({CONF_INSTANCE: "shop-ha", CONF_INTERVAL: interval})
+
+
+@pytest.mark.parametrize("interval", [10, 300, 600])
+def test_schema_accepts_interval_range(interval: int) -> None:
+    conf = HEARTBEAT_SCHEMA({CONF_INSTANCE: "shop-ha", CONF_INTERVAL: interval})
+    assert conf[CONF_INTERVAL] == float(interval)
 
 
 def test_instance_is_required() -> None:
